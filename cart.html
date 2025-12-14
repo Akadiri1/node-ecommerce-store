@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cart</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .nav { background: #333; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .nav a { color: white; text-decoration: none; }
+        .cart-item { border-bottom: 1px solid #ccc; padding: 10px; display: flex; justify-content: space-between; }
+        .total { font-size: 1.5em; font-weight: bold; margin-top: 20px; text-align: right; }
+        .checkout-btn { background-color: #28a745; color: white; padding: 15px; width: 100%; border: none; font-size: 1.2em; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <a href="index.html">← Back to Shop</a>
+    </div>
+
+    <h1>Your Shopping Cart</h1>
+    <div id="cart-items"></div>
+    <div class="total" id="total-price">Total: $0.00</div>
+    
+    <button class="checkout-btn" onclick="checkout()">Checkout</button>
+<script>
+        // 1. Get data from Browser Memory
+        let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+        const container = document.getElementById('cart-items');
+        let total = 0;
+
+        // 2. Display Items
+        if (cart.length === 0) {
+            container.innerHTML = "<p>Your cart is empty.</p>";
+        } else {
+            cart.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `<span>${item.name}</span> <span>$${item.price}</span>`;
+                container.appendChild(div);
+                total += item.price;
+            });
+        }
+
+        // 3. Update Total
+        document.getElementById('total-price').innerText = "Total: $" + total.toFixed(2);
+
+        // 4. NEW CHECKOUT LOGIC
+        function checkout() {
+            if (cart.length === 0) {
+                alert("Cart is empty!");
+                return;
+            }
+
+            // Send data to backend
+            fetch('http://localhost:3000/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart, total: total })
+            })
+            .then(res => res.json())
+            .then(response => {
+                // Success!
+                alert("Server says: " + response.message);
+                localStorage.removeItem('myCart'); // Clear memory
+                window.location.href = 'index.html'; // Go back home
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                alert("Something went wrong with the order.");
+            });
+        }
+    </script>
+</body>
+</html>

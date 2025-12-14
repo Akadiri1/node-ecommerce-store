@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shop</title>
+    <style>
+        /* Same CSS as before, plus a Nav bar */
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f4f4; }
+        .nav { background: #333; padding: 15px; color: white; margin-bottom: 20px; border-radius: 5px; display: flex; justify-content: space-between; }
+        .nav a { color: white; text-decoration: none; font-weight: bold; }
+        .card { background: white; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+    </style>
+    <script>
+        // Check if user is logged in
+const user = JSON.parse(localStorage.getItem('user'));
+
+if (!user) {
+    // If not logged in, redirect to login page
+    window.location.href = 'login.html';
+} else {
+    // If logged in, show welcome message
+    const nav = document.querySelector('.nav');
+    const span = document.createElement('span');
+    span.innerText = ` | Welcome, ${user.username} `;
+    span.style.color = "white";
+    nav.appendChild(span);
+}
+    </script>
+</head>
+<body>
+
+    <div class="nav">
+        <span>My Awesome Store</span>
+        <a href="cart.html">🛒 View Cart</a>
+    </div>
+
+    <div id="product-container" class="product-grid"></div>
+
+    <script>
+        // 1. Fetch data
+        fetch('http://localhost:3000/api/products')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('product-container');
+                data.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${product.name}</h3>
+                        <p>$${product.price}</p>
+                        <button onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+
+        // 2. LOGIC: Save to Browser Memory
+        function addToCart(name, price) {
+            // Get existing cart or create empty array
+            let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+            
+            // Add new item
+            cart.push({ name: name, price: price });
+            
+            // Save back to storage
+            localStorage.setItem('myCart', JSON.stringify(cart));
+            
+            alert(`${name} added to cart!`);
+        }
+    </script>
+</body>
+</html>

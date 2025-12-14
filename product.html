@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Details</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; text-align: center; }
+        .nav { background: #333; padding: 15px; margin-bottom: 20px; }
+        .nav a { color: white; text-decoration: none; margin: 0 10px;}
+        img { max-width: 300px; border-radius: 10px; }
+        .price { font-size: 2em; color: green; font-weight: bold; }
+        .desc { color: #555; line-height: 1.6; }
+        button { background: #007bff; color: white; border: none; padding: 15px 30px; font-size: 1.2em; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <a href="index.html">Home</a>
+        <a href="cart.html">Cart</a>
+    </div>
+
+    <div id="detail-container">Loading...</div>
+
+    <script>
+        // 1. Get the ID from the URL (e.g., product.html?id=1)
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        // 2. Fetch specific product data
+        fetch(`http://localhost:3000/api/products/${id}`)
+            .then(res => res.json())
+            .then(product => {
+                const container = document.getElementById('detail-container');
+                
+                // 3. Render the details
+                container.innerHTML = `
+                    <h1>${product.name}</h1>
+                    <p class="price">$${product.price}</p>
+                    <p class="desc">This is a great product. You should buy it!</p>
+                    <button onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+                `;
+            });
+
+        // Reuse our Add to Cart logic
+        function addToCart(name, price) {
+            let cart = JSON.parse(localStorage.getItem('myCart')) || [];
+            cart.push({ name, price });
+            localStorage.setItem('myCart', JSON.stringify(cart));
+            alert("Added to cart!");
+        }
+    </script>
+</body>
+</html>

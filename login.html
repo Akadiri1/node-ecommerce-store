@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login / Register</title>
+    <style>
+        body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button.secondary { background: #6c757d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1 id="title">Login</h1>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    
+    <button onclick="auth('login')">Login</button>
+    <button class="secondary" onclick="auth('register')">Register</button>
+
+    <script>
+        function auth(action) {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const endpoint = action === 'login' ? '/api/login' : '/api/register';
+
+            fetch(`http://localhost:3000${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert(data.message);
+                    if (action === 'login') {
+                        // Save User to Memory
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        window.location.href = 'index.html';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
